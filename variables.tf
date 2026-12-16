@@ -39,6 +39,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_database_extended_auditing_policies : (
+        (v.storage_account_access_key_key_vault_id == null) == (v.storage_account_access_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both storage_account_access_key_key_vault_id and storage_account_access_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_database_extended_auditing_policies : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.database_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_database_extended_auditing_policies : (
         v.storage_account_access_key == null || (length(v.storage_account_access_key) > 0)
       )
     ])
@@ -52,6 +68,6 @@ EOT
     ])
     error_message = "must be between 0 and 3285"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
